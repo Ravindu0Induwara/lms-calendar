@@ -1,3 +1,161 @@
 {
-  "seen_items": {}
+  "seen_items": {
+    "17b32329e5419153": {
+      "locked": false,
+      "title": "Assignments",
+      "text": "Assignments"
+    },
+    "153ca05d65a9aa46": {
+      "locked": false,
+      "title": "Module 1: Networking Today",
+      "text": "Module 1: Networking Today Due12 Sep 2027 06:29 PM Completed"
+    },
+    "edffe830a65820ee": {
+      "locked": false,
+      "title": "Module 2: Basic Switch and End Device Configuration",
+      "text": "Module 2: Basic Switch and End Device Configuration Due12 Sep 2027 06:29 PM Completed"
+    },
+    "cc503a4e67cae4b4": {
+      "locked": false,
+      "title": "Module 3: Protocols and Models",
+      "text": "Module 3: Protocols and Models Due12 Sep 2027 06:29 PM Completed"
+    },
+    "aff6b3e8d3cca31f": {
+      "locked": false,
+      "title": "Checkpoint Exam: Basic Network Connectivity and Communications Exam",
+      "text": "Checkpoint Exam: Basic Network Connectivity and Communications Exam Due19 Dec 2026 06:29 PM Graded"
+    },
+    "9431959014721da5": {
+      "locked": false,
+      "title": "Module 4: Physical Layer",
+      "text": "Module 4: Physical Layer Due12 Sep 2027 06:29 PM Completed"
+    },
+    "9c9803a4b1e174c0": {
+      "locked": false,
+      "title": "Module 5: Number Systems",
+      "text": "Module 5: Number Systems Due12 Sep 2027 06:29 PM Completed"
+    },
+    "3736a41cc7090724": {
+      "locked": false,
+      "title": "Module 6: Data Link Layer",
+      "text": "Module 6: Data Link Layer Due12 Sep 2027 06:29 PM Completed"
+    },
+    "f0164a1a9ffe641a": {
+      "locked": false,
+      "title": "Module 7: Ethernet Switching",
+      "text": "Module 7: Ethernet Switching Due12 Sep 2027 06:29 PM"
+    },
+    "b97cffc0f5679677": {
+      "locked": false,
+      "title": "Checkpoint Exam: Ethernet Concepts Exam",
+      "text": "Checkpoint Exam: Ethernet Concepts Exam Due19 Dec 2026 06:29 PM Graded"
+    },
+    "05c06671e69c926e": {
+      "locked": false,
+      "title": "Module 8: Network Layer",
+      "text": "Module 8: Network Layer Due12 Sep 2027 06:29 PM"
+    },
+    "f968ea131b22835c": {
+      "locked": false,
+      "title": "Module 9: Address Resolution",
+      "text": "Module 9: Address Resolution Due12 Sep 2027 06:29 PM"
+    },
+    "c09f2b8af8b1655a": {
+      "locked": false,
+      "title": "Module 10: Basic Router Configuration",
+      "text": "Module 10: Basic Router Configuration Due12 Sep 2027 06:29 PM"
+    },
+    "2eb69aa36d24a37d": {
+      "locked": false,
+      "title": "Checkpoint Exam: Communicating Between Networks Exam",
+      "text": "Checkpoint Exam: Communicating Between Networks Exam Due19 Dec 2026 06:29 PM Graded"
+    },
+    "f9f474e89eb78100": {
+      "locked": false,
+      "title": "Module 11: IPv4 Addressing",
+      "text": "Module 11: IPv4 Addressing Due12 Sep 2027 06:29 PM"
+    },
+    "f546fc431305d89b": {
+      "locked": false,
+      "title": "Module 12: IPv6 Addressing",
+      "text": "Module 12: IPv6 Addressing Due12 Sep 2027 06:29 PM"
+    },
+    "ab578fe69c901bde": {
+      "locked": false,
+      "title": "Module 13: ICMP",
+      "text": "Module 13: ICMP Due12 Sep 2027 06:29 PM"
+    },
+    "a5a41fcd8a576ba2": {
+      "locked": false,
+      "title": "Checkpoint Exam: IP Addressing Exam",
+      "text": "Checkpoint Exam: IP Addressing Exam Due19 Dec 2026 06:29 PM Graded"
+    },
+    "0a5c0891e1afd6fa": {
+      "locked": false,
+      "title": "Module 14: Transport Layer",
+      "text": "Module 14: Transport Layer Due12 Sep 2027 06:29 PM"
+    },
+    "0dba932066e19644": {
+      "locked": false,
+      "title": "Module 15: Application Layer",
+      "text": "Module 15: Application Layer Due12 Sep 2027 06:29 PM"
+    },
+    "ecf46f956f2b8697": {
+      "locked": false,
+      "title": "Checkpoint Exam: Network Application Communications Exam",
+      "text": "Checkpoint Exam: Network Application Communications Exam Due19 Dec 2026 06:29 PM Graded"
+    },
+    "48d71ab31607633d": {
+      "locked": false,
+      "title": "Module 16: Network Security Fundamentals",
+      "text": "Module 16: Network Security Fundamentals Due12 Sep 2027 06:29 PM"
+    },
+    "5db6835652c26a17": {
+      "locked": false,
+      "title": "Module 17: Build a Small Network",
+      "text": "Module 17: Build a Small Network Due12 Sep 2027 06:29 PM"
+    },
+    "66232951f1c9d24f": {
+      "locked": false,
+      "title": "Checkpoint Exam: Building and Securing a Small Network Exam",
+      "text": "Checkpoint Exam: Building and Securing a Small Network Exam Due19 Dec 2026 06:29 PM Graded"
+    },
+    "ae849b9d43ea9b16": {
+      "locked": true,
+      "title": "ITN Practice Packet Tracer Assessment",
+      "text": "ITN Practice Packet Tracer Assessment Locked from learners Available From12 Sep 2027 12:29 AM"
+    },
+    "eb515ee1f21f4ad6": {
+      "locked": true,
+      "title": "CCNA: Introduction to Networks Practice Final Exam",
+      "text": "CCNA: Introduction to Networks Practice Final Exam Locked from learners Available From12 Sep 2027 12:29 AM"
+    },
+    "8c22209c75dca634": {
+      "locked": true,
+      "title": "ITN Final Packet Tracer Assessment",
+      "text": "ITN Final Packet Tracer Assessment Locked from learners Available From12 Sep 2027 12:29 AM"
+    },
+    "4976a0db1cf43885": {
+      "locked": true,
+      "title": "ITN Final Skills Exam (Equipment)",
+      "text": "ITN Final Skills Exam (Equipment) Locked from learners Available From12 Sep 2027 12:29 AM"
+    },
+    "f6f778c97826f378": {
+      "locked": true,
+      "title": "CCNA: Introduction to Networks - Instructor-Activated Final Exam",
+      "text": "CCNA: Introduction to Networks - Instructor-Activated Final Exam"
+    },
+    "4105ffe07302081c": {
+      "locked": true,
+      "title": "CCNA: Introduction to Networks Course Final Exam",
+      "text": "CCNA: Introduction to Networks Course Final Exam Locked from learners Prerequisites End of Course Survey Available From12 Sep 2027 12:29 AM"
+    },
+    "14765f74f1fde026": {
+      "locked": false,
+      "title": "checkbox label label",
+      "text": "checkbox label label"
+    }
+  },
+  "initialized": true,
+  "last_updated": 1796291087
 }
