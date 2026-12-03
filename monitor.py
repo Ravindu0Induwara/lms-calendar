@@ -10,6 +10,7 @@ import sys
 import re
 import json
 import time
+import html
 import requests
 
 LMS_BASE_URL = os.environ.get("LMS_URL", "https://lms.tech.sjp.ac.lk").rstrip("/")
@@ -21,8 +22,9 @@ STATE_FILE = os.environ.get("STATE_FILE", "seen_items.json")
 
 TYPE_EMOJIS = {
     "resource": ("📄", "PDF / Lecture Note"),
-    "assign": ("📝", "New Assignment"),
+    "assign": ("📝", "Assignment"),
     "forum": ("📢", "Announcement / Forum"),
+    "announcement": ("📢", "Announcement"),
     "url": ("🔗", "Link / Resource"),
     "quiz": ("❓", "Quiz / Test"),
     "folder": ("📁", "Folder / Material Bundle"),
@@ -98,7 +100,7 @@ class LMSMonitor:
                     re.DOTALL
                 )
                 for cid, inner in matches:
-                    clean_name = re.sub(r'<[^>]+>', '', inner).strip()
+                    clean_name = html.unescape(re.sub(r'<[^>]+>', '', inner)).strip()
                     # Filter out non-course links or short noise
                     if clean_name and cid not in seen_cids and "view.php" not in clean_name and len(clean_name) > 3:
                         seen_cids.add(cid)
@@ -136,7 +138,7 @@ class LMSMonitor:
                 name_match = re.search(r'<span class=["\']instancename["\']>(.*?)<span class=["\']accesshide["\']', inner, re.DOTALL)
                 if not name_match:
                     name_match = re.search(r'<span class=["\']instancename["\']>(.*?)</span>', inner, re.DOTALL)
-                title = re.sub(r'<[^>]+>', '', name_match.group(1)).strip() if name_match else "Resource"
+                title = html.unescape(re.sub(r'<[^>]+>', '', name_match.group(1))).strip() if name_match else "Resource"
 
                 # Link
                 link_match = re.search(r'href=["\'](https?://[^/]+/mod/([^/]+)/view\.php\?id=\d+)["\']', inner)
@@ -162,7 +164,7 @@ class LMSMonitor:
                             f_resp.text
                         )
                         for d_url, did, d_title in discussions:
-                            d_clean = re.sub(r'<[^>]+>', '', d_title).strip()
+                            d_clean = html.unescape(re.sub(r'<[^>]+>', '', d_title)).strip()
                             if d_clean:
                                 items.append({
                                     "id": f"disc-{did}",
@@ -222,22 +224,16 @@ def main():
 
     print(f"[+] Total active materials indexed: {len(all_current_items)}")
 
+    if len(all_current_items) == 0:
+        print("[!] Warning: 0 materials found (possible network/session issue). Skipping state update.")
+        return
+
     if is_initial_run:
-        print("[*] Initial setup run: registering all existing materials into state...")
+        print("[*] Initial setup run: registering all existing materials silently into state...")
         for item in all_current_items:
             seen_ids.add(item["id"])
         save_state(seen_ids)
-
-        # Send Telegram confirmation
-        welcome_msg = (
-            "<b>🔔 LMS Notification Bot Activated!</b>\n\n"
-            f"✅ Successfully linked to: <b>{LMS_BASE_URL}</b>\n"
-            f"📚 Enrolled Courses Tracked: <b>{len(courses)}</b>\n"
-            f"📄 Current Materials Indexed: <b>{len(all_current_items)}</b>\n\n"
-            "<i>You will receive an instant alert here whenever a lecturer uploads any new PDF, lecture note, announcement, or assignment!</i>"
-        )
-        send_telegram(welcome_msg)
-        print("[+] Initial state initialized and Telegram welcome message dispatched.")
+        print("[+] Initial state initialized.")
         return
 
     # Check for new items
@@ -246,14 +242,17 @@ def main():
     if not new_items:
         print("[*] No new materials or announcements detected.")
     else:
-        print(f"[🎉] Detected {len(new_items)} NEW item(s)!")
+        print(f"[+] Detected {len(new_items)} NEW item(s)!")
         for it in new_items:
-            emoji, type_label = TYPE_EMOJIS.get(it["type"], ("📌", "New Material"))
+            emoji, type_label = TYPE_EMOJIS.get(it["type"], ("📌", "Material"))
+            safe_course = html.escape(it["course_name"])
+            safe_title = html.escape(it["title"])
+            safe_url = html.escape(it["url"], quote=True)
             msg = (
                 f"<b>{emoji} New {type_label} Uploaded!</b>\n\n"
-                f"📚 <b>Course:</b> {it['course_name']}\n"
-                f"📌 <b>Title:</b> {it['title']}\n\n"
-                f"🔗 <a href='{it['url']}'>Open on LMS</a>"
+                f"📚 <b>Course:</b> {safe_course}\n"
+                f"📌 <b>Title:</b> {safe_title}\n\n"
+                f"🔗 <a href='{safe_url}'>Open on LMS</a>"
             )
             print(f"    - Alerting: {it['course_name']} -> {it['title']}")
             send_telegram(msg)

@@ -10,8 +10,11 @@ import sys
 import re
 import json
 import time
+import html
 import hashlib
 from datetime import datetime, timezone
+import pytz
+from dateutil import parser as dateutil_parser
 import requests
 
 LMS_BASE_URL = os.environ.get("LMS_URL", "https://lms.tech.sjp.ac.lk").rstrip("/")
@@ -124,9 +127,9 @@ class LMSSession:
                     print(f"[+] Retrieved {len(raw_events)} events from upcoming view.")
                     parsed = []
                     for ev in raw_events:
-                        title = ev.get("name", "Deadline")
+                        title = html.unescape(ev.get("name", "Deadline"))
                         course_info = ev.get("course", {})
-                        course_name = course_info.get("fullname", "") or course_info.get("shortname", "")
+                        course_name = html.unescape(course_info.get("fullname", "") or course_info.get("shortname", ""))
                         due_time = ev.get("timestart") or ev.get("timesort")
                         url = ev.get("url") or (ev.get("action", {}).get("url") if isinstance(ev.get("action"), dict) else "")
                         event_id = str(ev.get("id", ""))
@@ -172,9 +175,9 @@ class LMSSession:
                         print(f"[+] Retrieved {len(raw_events)} events from timeline WebService.")
                         parsed = []
                         for ev in raw_events:
-                            title = ev.get("name", "Deadline")
+                            title = html.unescape(ev.get("name", "Deadline"))
                             course_info = ev.get("course", {})
-                            course_name = course_info.get("fullname", "") or course_info.get("shortname", "")
+                            course_name = html.unescape(course_info.get("fullname", "") or course_info.get("shortname", ""))
                             due_time = ev.get("timesort") or ev.get("timestart")
                             url = ev.get("url") or (ev.get("action", {}).get("url") if isinstance(ev.get("action"), dict) else "")
                             event_id = str(ev.get("id", ""))
@@ -224,14 +227,24 @@ class LMSSession:
                 # e.g., "19 Nov, 00:00" or similar
                 date_text_match = re.search(r'(\d{1,2}\s+[A-Za-z]{3}(?:,\s+\d{2}:\d{2})?)', item)
                 date_str = date_text_match.group(1) if date_text_match else ""
+                parsed_due_time = None
+                if date_str:
+                    try:
+                        tz = pytz.timezone(TIMEZONE_NAME)
+                        dt = dateutil_parser.parse(date_str, fuzzy=True)
+                        if dt.tzinfo is None:
+                            dt = tz.localize(dt)
+                        parsed_due_time = int(dt.timestamp())
+                    except Exception:
+                        parsed_due_time = None
                 
                 events.append({
                     "id": event_id,
-                    "title": title,
-                    "course": course,
+                    "title": html.unescape(title),
+                    "course": html.unescape(course),
                     "url": url,
                     "raw_date": date_str,
-                    "due_time": None
+                    "due_time": parsed_due_time
                 })
         print(f"[+] Found {len(events)} events via HTML parsing.")
         return events
@@ -283,7 +296,10 @@ def build_ical(events: list) -> str:
             f"DTEND:{dt_str}",
             f"SUMMARY:{escape_ical_text(summary)}",
             f"DESCRIPTION:{escape_ical_text(description)}",
-            f"URL:{ev.get('url', '')}",
+        ])
+        if ev.get("url"):
+            lines.append(f"URL:{ev['url']}")
+        lines.extend([
             "STATUS:CONFIRMED",
             "TRANSP:OPAQUE",
             # Alarm 1: 24 hours prior
