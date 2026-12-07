@@ -8,7 +8,7 @@ X-WR-TIMEZONE:Asia/Colombo
 X-WR-CALDESC:Auto-synced academic deadlines from lms.tech.sjp.ac.lk
 BEGIN:VEVENT
 UID:moodle-deadline-10013@lms.tech.sjp.ac.lk
-DTSTAMP:20261206T182639Z
+DTSTAMP:20261207T014034Z
 DTSTART:20261214T183000Z
 DTEND:20261214T183000Z
 SUMMARY:[Industrial] CV - Final Version is due
