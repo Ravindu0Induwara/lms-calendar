@@ -8,9 +8,9 @@ X-WR-TIMEZONE:Asia/Colombo
 X-WR-CALDESC:Auto-synced academic deadlines from lms.tech.sjp.ac.lk
 BEGIN:VEVENT
 UID:moodle-deadline-10013@lms.tech.sjp.ac.lk
-DTSTAMP:20261209T002940Z
-DTSTART:20261214T183000Z
-DTEND:20261214T183000Z
+DTSTAMP:20261209T140218Z
+DTSTART:20261209T183000Z
+DTEND:20261209T183000Z
 SUMMARY:[Industrial] CV - Final Version is due
 DESCRIPTION:Course: Industrial Training - IIC4546 - 2027 (Batch 8)\nSubmission Link: https://lms.tech.sjp.ac.lk/mod/assign/view.php?id=50399
 URL:https://lms.tech.sjp.ac.lk/mod/assign/view.php?id=50399
