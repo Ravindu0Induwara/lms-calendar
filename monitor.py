@@ -11,6 +11,7 @@ import re
 import json
 import time
 import html
+import hashlib
 import requests
 
 LMS_BASE_URL = os.environ.get("LMS_URL", "https://lms.tech.sjp.ac.lk").rstrip("/")
@@ -124,12 +125,12 @@ class LMSMonitor:
 
         try:
             resp = self.session.get(url, timeout=25)
-            html = resp.text
+            page_html = resp.text
 
             # Parse activity items: <li class="activity ... id="module-XXXX">
             modules = re.findall(
                 r'<li[^>]*class=["\']activity\s+([^"\']+)["\'][^>]*id=["\']module-(\d+)["\']>(.*?)</li>',
-                html,
+                page_html,
                 re.DOTALL
             )
 
@@ -177,6 +178,51 @@ class LMSMonitor:
                                 })
                     except Exception:
                         pass
+
+                # If this is a folder, scan all files (e.g. PDFs) inside the folder
+                if modname == "folder":
+                    try:
+                        fld_resp = self.session.get(link, timeout=15)
+                        fld_files = re.findall(
+                            r'<a[^>]*href=["\'](https?://[^/]+/pluginfile\.php/[^"\']+)["\'][^>]*>(.*?)</a>',
+                            fld_resp.text,
+                            re.DOTALL
+                        )
+                        for f_url, f_inner in fld_files:
+                            f_name = html.unescape(re.sub(r'<[^>]+>', '', f_inner)).strip()
+                            if f_name:
+                                f_hash = hashlib.md5(f_url.split("?")[0].encode("utf-8")).hexdigest()[:12]
+                                items.append({
+                                    "id": f"fldfile-{mid}-{f_hash}",
+                                    "mid": f"{mid}-{f_hash}",
+                                    "type": "resource",
+                                    "title": f"{title} / {f_name}",
+                                    "url": f_url,
+                                    "course_id": cid,
+                                    "course_name": cname
+                                })
+                    except Exception:
+                        pass
+
+            # Also catch direct pluginfile.php PDFs/files embedded in labels or section summaries
+            embedded_files = re.findall(
+                r'<a[^>]*href=["\'](https?://[^/]+/pluginfile\.php/[^"\']+\.(?:pdf|pptx?|docx?|xlsx?|zip))["\'][^>]*>(.*?)</a>',
+                page_html,
+                re.DOTALL | re.IGNORECASE
+            )
+            for f_url, f_inner in embedded_files:
+                f_name = html.unescape(re.sub(r'<[^>]+>', '', f_inner)).strip()
+                if f_name:
+                    f_hash = hashlib.md5(f_url.split("?")[0].encode("utf-8")).hexdigest()[:12]
+                    items.append({
+                        "id": f"embfile-{cid}-{f_hash}",
+                        "mid": f_hash,
+                        "type": "resource",
+                        "title": f_name,
+                        "url": f_url,
+                        "course_id": cid,
+                        "course_name": cname
+                    })
 
         except Exception as e:
             print(f"[!] Error scanning course {cid}: {e}")
@@ -255,8 +301,10 @@ def main():
                 f"🔗 <a href='{safe_url}'>Open on LMS</a>"
             )
             print(f"    - Alerting: {it['course_name']} -> {it['title']}")
-            send_telegram(msg)
-            seen_ids.add(it["id"])
+            if send_telegram(msg):
+                seen_ids.add(it["id"])
+            else:
+                print(f"    [!] Failed to send alert for {it['id']}; will retry next run.")
             time.sleep(1)
 
         save_state(seen_ids)
