@@ -6,4 +6,25 @@ METHOD:PUBLISH
 X-WR-CALNAME:LMS Deadlines
 X-WR-TIMEZONE:Asia/Colombo
 X-WR-CALDESC:Auto-synced academic deadlines from lms.tech.sjp.ac.lk
+BEGIN:VEVENT
+UID:moodle-deadline-text-10cd9265d5d1@lms.tech.sjp.ac.lk
+DTSTAMP:20261219T065341Z
+DTSTART:20270214T182900Z
+DTEND:20270214T182900Z
+SUMMARY:[B8] You need to create groups and finalize your research topic before 14th February 2027
+DESCRIPTION:Course: B8 - Research Project\nSubmission Link: https://lms.tech.sjp.ac.lk/course/view.php?id=2985#module-50136\nGroup Registration  Feedback      \n          \n\n\n\nDear Students\, \nYou need to create groups and finalize your research topic before 14th February 2027 \nOne group can have three members only. You can create groups only withing the specialization area. Registration Forms are attached here. \nSoftware Technology Registration Link - https://forms.gle/B1L8dnES69aQeT4n6 \nNetwork Technology Registration Link - https://forms.gle/RTg7MUEyUQHnYHiK6 \n\n           \n Topic 1 \n \n  \n   Topic 1   \n \n     \n Topic 2 \n \n  \n   Topic 2   \n \n     \n Topic 3 \n \n  \n   Topic 3   \n \n     \n Topic 4 \n \n  \n   Topic 4
+URL:https://lms.tech.sjp.ac.lk/course/view.php?id=2985#module-50136
+STATUS:CONFIRMED
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Deadline in 24 hours: [B8] You need to create groups and finalize your research topic before 14th February 2027
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Deadline in 2 hours: [B8] You need to create groups and finalize your research topic before 14th February 2027
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
 END:VCALENDAR
