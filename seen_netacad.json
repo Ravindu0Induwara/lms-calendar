@@ -23,7 +23,7 @@
     "aff6b3e8d3cca31f": {
       "locked": false,
       "title": "Checkpoint Exam: Basic Network Connectivity and Communications Exam",
-      "text": "Checkpoint Exam: Basic Network Connectivity and Communications Exam Due19 Dec 2026 06:29 PM Graded"
+      "text": "Checkpoint Exam: Basic Network Connectivity and Communications Exam Due Today Graded"
     },
     "9431959014721da5": {
       "locked": false,
@@ -48,7 +48,7 @@
     "b97cffc0f5679677": {
       "locked": false,
       "title": "Checkpoint Exam: Ethernet Concepts Exam",
-      "text": "Checkpoint Exam: Ethernet Concepts Exam Due19 Dec 2026 06:29 PM Graded"
+      "text": "Checkpoint Exam: Ethernet Concepts Exam Due Today Graded"
     },
     "05c06671e69c926e": {
       "locked": false,
@@ -68,7 +68,7 @@
     "2eb69aa36d24a37d": {
       "locked": false,
       "title": "Checkpoint Exam: Communicating Between Networks Exam",
-      "text": "Checkpoint Exam: Communicating Between Networks Exam Due19 Dec 2026 06:29 PM Graded"
+      "text": "Checkpoint Exam: Communicating Between Networks Exam Due Today Graded"
     },
     "f9f474e89eb78100": {
       "locked": false,
@@ -88,7 +88,7 @@
     "a5a41fcd8a576ba2": {
       "locked": false,
       "title": "Checkpoint Exam: IP Addressing Exam",
-      "text": "Checkpoint Exam: IP Addressing Exam Due19 Dec 2026 06:29 PM Graded"
+      "text": "Checkpoint Exam: IP Addressing Exam Due Today Graded"
     },
     "0a5c0891e1afd6fa": {
       "locked": false,
@@ -103,7 +103,7 @@
     "ecf46f956f2b8697": {
       "locked": false,
       "title": "Checkpoint Exam: Network Application Communications Exam",
-      "text": "Checkpoint Exam: Network Application Communications Exam Due19 Dec 2026 06:29 PM Graded"
+      "text": "Checkpoint Exam: Network Application Communications Exam Due Today Graded"
     },
     "48d71ab31607633d": {
       "locked": false,
@@ -118,7 +118,7 @@
     "66232951f1c9d24f": {
       "locked": false,
       "title": "Checkpoint Exam: Building and Securing a Small Network Exam",
-      "text": "Checkpoint Exam: Building and Securing a Small Network Exam Due19 Dec 2026 06:29 PM Graded"
+      "text": "Checkpoint Exam: Building and Securing a Small Network Exam Due Today Graded"
     },
     "ae849b9d43ea9b16": {
       "locked": true,
@@ -157,5 +157,5 @@
     }
   },
   "initialized": true,
-  "last_updated": 1797625139
+  "last_updated": 1797642103
 }
