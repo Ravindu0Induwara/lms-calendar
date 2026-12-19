@@ -21,9 +21,9 @@
       "text": "Module 3: Protocols and Models Due12 Sep 2027 06:29 PM Completed"
     },
     "aff6b3e8d3cca31f": {
-      "locked": false,
+      "locked": true,
       "title": "Checkpoint Exam: Basic Network Connectivity and Communications Exam",
-      "text": "Checkpoint Exam: Basic Network Connectivity and Communications Exam Due Today Graded"
+      "text": "Checkpoint Exam: Basic Network Connectivity and Communications Exam Locked from learners Available From01 Nov 2026 06:59 AM Graded"
     },
     "9431959014721da5": {
       "locked": false,
@@ -46,9 +46,9 @@
       "text": "Module 7: Ethernet Switching Due12 Sep 2027 06:29 PM"
     },
     "b97cffc0f5679677": {
-      "locked": false,
+      "locked": true,
       "title": "Checkpoint Exam: Ethernet Concepts Exam",
-      "text": "Checkpoint Exam: Ethernet Concepts Exam Due Today Graded"
+      "text": "Checkpoint Exam: Ethernet Concepts Exam Locked from learners Available From01 Nov 2026 12:29 AM Graded"
     },
     "05c06671e69c926e": {
       "locked": false,
@@ -66,9 +66,9 @@
       "text": "Module 10: Basic Router Configuration Due12 Sep 2027 06:29 PM"
     },
     "2eb69aa36d24a37d": {
-      "locked": false,
+      "locked": true,
       "title": "Checkpoint Exam: Communicating Between Networks Exam",
-      "text": "Checkpoint Exam: Communicating Between Networks Exam Due Today Graded"
+      "text": "Checkpoint Exam: Communicating Between Networks Exam Locked from learners Available From01 Nov 2026 12:29 AM Graded"
     },
     "f9f474e89eb78100": {
       "locked": false,
@@ -86,9 +86,9 @@
       "text": "Module 13: ICMP Due12 Sep 2027 06:29 PM"
     },
     "a5a41fcd8a576ba2": {
-      "locked": false,
+      "locked": true,
       "title": "Checkpoint Exam: IP Addressing Exam",
-      "text": "Checkpoint Exam: IP Addressing Exam Due Today Graded"
+      "text": "Checkpoint Exam: IP Addressing Exam Locked from learners Available From01 Nov 2026 12:29 AM Graded"
     },
     "0a5c0891e1afd6fa": {
       "locked": false,
@@ -101,9 +101,9 @@
       "text": "Module 15: Application Layer Due12 Sep 2027 06:29 PM"
     },
     "ecf46f956f2b8697": {
-      "locked": false,
+      "locked": true,
       "title": "Checkpoint Exam: Network Application Communications Exam",
-      "text": "Checkpoint Exam: Network Application Communications Exam Due Today Graded"
+      "text": "Checkpoint Exam: Network Application Communications Exam Locked from learners Available From01 Nov 2026 12:29 AM Graded"
     },
     "48d71ab31607633d": {
       "locked": false,
@@ -116,9 +116,9 @@
       "text": "Module 17: Build a Small Network Due12 Sep 2027 06:29 PM"
     },
     "66232951f1c9d24f": {
-      "locked": false,
+      "locked": true,
       "title": "Checkpoint Exam: Building and Securing a Small Network Exam",
-      "text": "Checkpoint Exam: Building and Securing a Small Network Exam Due Today Graded"
+      "text": "Checkpoint Exam: Building and Securing a Small Network Exam Locked from learners Available From01 Nov 2026 12:29 AM Graded"
     },
     "ae849b9d43ea9b16": {
       "locked": false,
@@ -167,5 +167,5 @@
     }
   },
   "initialized": true,
-  "last_updated": 1797703392
+  "last_updated": 1797714464
 }
