@@ -148,14 +148,24 @@
     "4105ffe07302081c": {
       "locked": true,
       "title": "CCNA: Introduction to Networks Course Final Exam",
-      "text": "CCNA: Introduction to Networks Course Final Exam Locked from learners Prerequisites End of Course Survey Available From12 Sep 2027 12:29 AM"
+      "text": "CCNA: Introduction to Networks Course Final Exam Locked from learners Prerequisites End of Course Survey +7 Available From20 Dec 2026 01:00 PM"
     },
     "14765f74f1fde026": {
       "locked": false,
       "title": "checkbox label label",
       "text": "checkbox label label"
+    },
+    "106aabc62710da03": {
+      "locked": true,
+      "title": "Final Practical-01-CCNA: Introduction to Networking-Module -01 Final Practical Exam: 2026-B1 - Basic Security, StaticRouting, IP Addressing and Networ",
+      "text": "Final Practical-01-CCNA: Introduction to Networking-Module -01 Final Practical Exam: 2026-B1 - Basic Security, StaticRouting, IP Addressing and Network Services Locked from learners Basic Security, StaticRouting, VLSM IP Addressing and Network Servic"
+    },
+    "7c3e605968b9a20e": {
+      "locked": true,
+      "title": "End of Course Survey",
+      "text": "End of Course Survey Locked from learners Available From20 Dec 2026 01:00 PM Completed"
     }
   },
   "initialized": true,
-  "last_updated": 1797688144
+  "last_updated": 1797703392
 }
