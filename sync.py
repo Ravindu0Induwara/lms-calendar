@@ -12,10 +12,28 @@ import json
 import time
 import html
 import hashlib
-from datetime import datetime, timezone
-import pytz
-from dateutil import parser as dateutil_parser
+from datetime import datetime, timezone, timedelta
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import requests
+
+try:
+    from dateutil import parser as dateutil_parser
+except ImportError:
+    dateutil_parser = None
+
+try:
+    import pytz
+except ImportError:
+    pytz = None
+
+
+def get_local_tz():
+    try:
+        return ZoneInfo(TIMEZONE_NAME)
+    except ZoneInfoNotFoundError:
+        if pytz is not None:
+            return pytz.timezone(TIMEZONE_NAME)
+        return timezone(timedelta(hours=5, minutes=30))
 
 LMS_BASE_URL = os.environ.get("LMS_URL", "https://lms.tech.sjp.ac.lk").rstrip("/")
 USERNAME = os.environ.get("LMS_USERNAME")
@@ -39,6 +57,39 @@ def format_utc_ical(epoch_seconds: int) -> str:
     """Converts unix timestamp to iCalendar UTC string: YYYYMMDDTHHMMSSZ."""
     dt = datetime.fromtimestamp(epoch_seconds, tz=timezone.utc)
     return dt.strftime("%Y%m%dT%H%M%SZ")
+
+
+def parse_local_datetime(date_str: str, dayfirst: bool = False, default_hour: int = 23, default_minute: int = 59) -> datetime:
+    """Parses a date string using dateutil if available, or standard strptime formats."""
+    tz = get_local_tz()
+    if dateutil_parser is not None:
+        dt = dateutil_parser.parse(date_str, dayfirst=dayfirst, fuzzy=True)
+    else:
+        clean = re.sub(r'(\d+)(?:st|nd|rd|th)\b', r'\1', date_str, flags=re.IGNORECASE).strip()
+        clean = re.sub(r',', '', clean)
+        formats = [
+            "%d %B %Y %H:%M", "%d %b %Y %H:%M", "%B %d %Y %H:%M", "%b %d %Y %H:%M",
+            "%d %B %Y", "%d %b %Y", "%B %d %Y", "%b %d %Y",
+            "%Y-%m-%d %H:%M", "%Y-%m-%d",
+            "%d/%m/%Y" if dayfirst else "%m/%d/%Y",
+            "%d %b %H:%M", "%d %B %H:%M", "%d %b", "%d %B",
+        ]
+        dt = None
+        for fmt in formats:
+            try:
+                dt = datetime.strptime(clean, fmt)
+                if "%Y" not in fmt:
+                    dt = dt.replace(year=datetime.now(tz).year)
+                if "%H" not in fmt:
+                    dt = dt.replace(hour=default_hour, minute=default_minute)
+                break
+            except ValueError:
+                continue
+        if dt is None:
+            raise ValueError(f"Unrecognized date format: {date_str}")
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=tz)
+    return dt
 
 
 class LMSSession:
@@ -230,10 +281,7 @@ class LMSSession:
                 parsed_due_time = None
                 if date_str:
                     try:
-                        tz = pytz.timezone(TIMEZONE_NAME)
-                        dt = dateutil_parser.parse(date_str, fuzzy=True)
-                        if dt.tzinfo is None:
-                            dt = tz.localize(dt)
+                        dt = parse_local_datetime(date_str)
                         parsed_due_time = int(dt.timestamp())
                     except Exception:
                         parsed_due_time = None
@@ -248,6 +296,135 @@ class LMSSession:
                 })
         print(f"[+] Found {len(events)} events via HTML parsing.")
         return events
+
+    def get_enrolled_courses(self):
+        """Discovers enrolled courses from dashboard and profile."""
+        courses = []
+        seen_cids = set()
+        for page in ["/my/", "/user/profile.php"]:
+            try:
+                resp = self.session.get(f"{self.base_url}{page}", timeout=25)
+                matches = re.findall(
+                    r'<a[^>]*href=["\'](?:https?://[^/]+)?/course/view\.php\?id=(\d+)["\'][^>]*>(.*?)</a>',
+                    resp.text,
+                    re.DOTALL
+                )
+                for cid, inner in matches:
+                    clean_name = html.unescape(re.sub(r'<[^>]+>', '', inner)).strip()
+                    if clean_name and cid not in seen_cids and "view.php" not in clean_name and len(clean_name) > 3:
+                        seen_cids.add(cid)
+                        courses.append({
+                            "id": cid,
+                            "name": clean_name,
+                            "url": f"{self.base_url}/course/view.php?id={cid}"
+                        })
+            except Exception:
+                pass
+        return courses
+
+    def _extract_text_deadlines(self, text: str, course_name: str, source_url: str, source_id: str):
+        """Finds deadline sentences with explicit dates inside course labels/announcements."""
+        found = []
+        tz = get_local_tz()
+        now_ts = int(time.time())
+        min_ts = now_ts - (14 * 86400)
+        max_ts = now_ts + (400 * 86400)
+
+        deadline_kw = re.compile(
+            r'\b(before|due|deadline|submit|submission|last\s+date|closes?|closing|register|registration|finalize|complete\s+by|by)\b',
+            re.IGNORECASE
+        )
+        date_pattern = re.compile(
+            r'(\b\d{1,2}(?:st|nd|rd|th)?\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{4}\b'
+            r'|\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}\b'
+            r'|\b\d{4}-\d{2}-\d{2}\b'
+            r'|\b\d{1,2}/\d{1,2}/\d{4}\b)',
+            re.IGNORECASE
+        )
+
+        # Split into lines/sentences
+        chunks = re.split(r'[\r\n]+|(?<=[.!?])\s+', text)
+        for chunk in chunks:
+            line = re.sub(r'\s+', ' ', chunk).strip()
+            if len(line) < 10 or not deadline_kw.search(line):
+                continue
+
+            date_match = date_pattern.search(line)
+            if not date_match:
+                continue
+
+            raw_date = date_match.group(1)
+            # Remove ordinal suffixes (14th -> 14)
+            clean_date = re.sub(r'(\d+)(?:st|nd|rd|th)\b', r'\1', raw_date, flags=re.IGNORECASE)
+            try:
+                dayfirst = bool(re.match(r'^\d{1,2}/', clean_date))
+                dt = parse_local_datetime(clean_date, dayfirst=dayfirst, default_hour=23, default_minute=59)
+                # Default to 23:59 local time unless explicit time is in the sentence
+                time_match = re.search(r'\b(\d{1,2}:\d{2}(?:\s*[ap]m)?)\b', line, re.IGNORECASE)
+                if time_match:
+                    t_str = time_match.group(1).strip()
+                    t_dt = parse_local_datetime(f"2000-01-01 {t_str}")
+                    dt = dt.replace(hour=t_dt.hour, minute=t_dt.minute, second=0)
+                else:
+                    dt = dt.replace(hour=23, minute=59, second=0)
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=tz)
+                due_ts = int(dt.timestamp())
+            except Exception:
+                continue
+
+            if due_ts < min_ts or due_ts > max_ts:
+                continue
+
+            short_title = line[:90] + ("..." if len(line) > 90 else "")
+            ev_hash = hashlib.md5(f"{source_id}-{raw_date}-{short_title}".encode("utf-8")).hexdigest()[:12]
+            found.append({
+                "id": f"text-{ev_hash}",
+                "title": short_title,
+                "course": course_name,
+                "due_time": due_ts,
+                "url": source_url,
+                "description": text[:600]
+            })
+        return found
+
+    def fetch_text_deadlines_from_courses(self):
+        """Scans course labels and announcements for text-based deadlines."""
+        print("[*] Scanning enrolled courses for text-based deadlines (notices/labels)...")
+        courses = self.get_enrolled_courses()
+        extra_events = []
+        seen_hashes = set()
+
+        act_pattern = re.compile(
+            r'<li[^>]*class=["\']activity\s+([^"\']+)["\'][^>]*id=["\']module-(\d+)["\'][^>]*>',
+            re.DOTALL
+        )
+
+        for c in courses:
+            try:
+                resp = self.session.get(c["url"], timeout=20)
+                page_html = resp.text
+                matches = list(act_pattern.finditer(page_html))
+                for idx, m in enumerate(matches):
+                    modtype_classes = m.group(1)
+                    mid = m.group(2)
+                    start = m.end()
+                    end = matches[idx + 1].start() if idx + 1 < len(matches) else len(page_html)
+                    inner = page_html[start:end]
+
+                    if "label" in modtype_classes or "contentwithoutlink" in inner or "contentafterlink" in inner:
+                        clean_text = html.unescape(re.sub(r'<(?:br|p|div|li)[^>]*>', '\n', inner))
+                        clean_text = html.unescape(re.sub(r'<[^>]+>', ' ', clean_text))
+                        for ev in self._extract_text_deadlines(clean_text, c["name"], f"{c['url']}#module-{mid}", f"{c['id']}-{mid}"):
+                            if ev["id"] not in seen_hashes:
+                                seen_hashes.add(ev["id"])
+                                extra_events.append(ev)
+                time.sleep(0.15)
+            except Exception as e:
+                print(f"[!] Note: error scanning course {c['id']} for text deadlines: {e}")
+
+        print(f"[+] Found {len(extra_events)} text-based deadline(s) in course notices.")
+        return extra_events
 
 
 def build_ical(events: list) -> str:
@@ -339,6 +516,11 @@ def main():
     # 2. Fallback to HTML scrape if needed
     if not events:
         events = lms.fetch_events_via_html_scrape()
+
+    # 3. Also scan course notices/labels for text-based deadlines
+    text_events = lms.fetch_text_deadlines_from_courses()
+    if text_events:
+        events.extend(text_events)
 
     if not events:
         print("[*] No upcoming deadlines found on timeline. Generating empty calendar feed.")

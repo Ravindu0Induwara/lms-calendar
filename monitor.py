@@ -26,6 +26,7 @@ TYPE_EMOJIS = {
     "assign": ("📝", "Assignment"),
     "forum": ("📢", "Announcement / Forum"),
     "announcement": ("📢", "Announcement"),
+    "label": ("📌", "Course Notice"),
     "url": ("🔗", "Link / Resource"),
     "quiz": ("❓", "Quiz / Test"),
     "folder": ("📁", "Folder / Material Bundle"),
@@ -127,24 +128,51 @@ class LMSMonitor:
             resp = self.session.get(url, timeout=25)
             page_html = resp.text
 
-            # Parse activity items: <li class="activity ... id="module-XXXX">
-            modules = re.findall(
-                r'<li[^>]*class=["\']activity\s+([^"\']+)["\'][^>]*id=["\']module-(\d+)["\']>(.*?)</li>',
-                page_html,
+            # Split by activity <li class="activity ..." id="module-XXXX"> so nested <li> inside labels don't truncate
+            act_pattern = re.compile(
+                r'<li[^>]*class=["\']activity\s+([^"\']+)["\'][^>]*id=["\']module-(\d+)["\'][^>]*>',
                 re.DOTALL
             )
+            matches = list(act_pattern.finditer(page_html))
 
-            for modtype_classes, mid, inner in modules:
-                # Name
+            for idx, m in enumerate(matches):
+                modtype_classes = m.group(1)
+                mid = m.group(2)
+                start = m.end()
+                end = matches[idx + 1].start() if idx + 1 < len(matches) else len(page_html)
+                inner = page_html[start:end]
+
+                # Link & module type
+                link_match = re.search(r'href=["\'](https?://[^/]+/mod/([^/]+)/view\.php\?id=\d+)["\']', inner)
+                modname = link_match.group(2) if link_match else modtype_classes.split()[0]
+
+                if modname == "label":
+                    # Labels have inline text/links without a mod/label/view.php page
+                    label_text = html.unescape(re.sub(r'<[^>]+>', ' ', inner))
+                    label_text = re.sub(r'\s+', ' ', label_text).strip()
+                    # Strip common Moodle completion/button noise
+                    label_text = re.sub(r'^(?:Mark as completed|Not completed)\s*', '', label_text).strip()
+                    if len(label_text) > 10:
+                        preview = label_text[:220] + ("..." if len(label_text) > 220 else "")
+                        content_hash = hashlib.md5(label_text.encode("utf-8")).hexdigest()[:10]
+                        items.append({
+                            "id": f"label-{mid}-{content_hash}",
+                            "mid": mid,
+                            "type": "label",
+                            "title": preview,
+                            "url": f"{url}#module-{mid}",
+                            "course_id": cid,
+                            "course_name": cname
+                        })
+                    continue
+
+                # Standard activity name
                 name_match = re.search(r'<span class=["\']instancename["\']>(.*?)<span class=["\']accesshide["\']', inner, re.DOTALL)
                 if not name_match:
                     name_match = re.search(r'<span class=["\']instancename["\']>(.*?)</span>', inner, re.DOTALL)
                 title = html.unescape(re.sub(r'<[^>]+>', '', name_match.group(1))).strip() if name_match else "Resource"
 
-                # Link
-                link_match = re.search(r'href=["\'](https?://[^/]+/mod/([^/]+)/view\.php\?id=\d+)["\']', inner)
-                link = link_match.group(1) if link_match else f"{self.base_url}/mod/resource/view.php?id={mid}"
-                modname = link_match.group(2) if link_match else modtype_classes.split()[0]
+                link = link_match.group(1) if link_match else f"{self.base_url}/mod/{modname}/view.php?id={mid}"
 
                 items.append({
                     "id": f"mod-{mid}",
