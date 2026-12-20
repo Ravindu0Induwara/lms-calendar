@@ -156,9 +156,9 @@
       "text": "checkbox label label"
     },
     "106aabc62710da03": {
-      "locked": true,
+      "locked": false,
       "title": "Final Practical-01-CCNA: Introduction to Networking-Module -01 Final Practical Exam: 2026-B1 - Basic Security, StaticRouting, IP Addressing and Networ",
-      "text": "Final Practical-01-CCNA: Introduction to Networking-Module -01 Final Practical Exam: 2026-B1 - Basic Security, StaticRouting, IP Addressing and Network Services Locked from learners Basic Security, StaticRouting, VLSM IP Addressing and Network Servic"
+      "text": "Final Practical-01-CCNA: Introduction to Networking-Module -01 Final Practical Exam: 2026-B1 - Basic Security, StaticRouting, IP Addressing and Network Services Basic Security, StaticRouting, VLSM IP Addressing and Network Services Prerequisites Chec"
     },
     "7c3e605968b9a20e": {
       "locked": true,
@@ -167,5 +167,5 @@
     }
   },
   "initialized": true,
-  "last_updated": 1797726208
+  "last_updated": 1797751889
 }
