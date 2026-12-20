@@ -8,7 +8,7 @@ X-WR-TIMEZONE:Asia/Colombo
 X-WR-CALDESC:Auto-synced academic deadlines from lms.tech.sjp.ac.lk
 BEGIN:VEVENT
 UID:moodle-deadline-text-10cd9265d5d1@lms.tech.sjp.ac.lk
-DTSTAMP:20261219T210523Z
+DTSTAMP:20261220T002107Z
 DTSTART:20270214T182900Z
 DTEND:20270214T182900Z
 SUMMARY:[B8] You need to create groups and finalize your research topic before 14th February 2027
